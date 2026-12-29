@@ -2,7 +2,7 @@
 
 Aplicación de escritorio para Windows de **finanzas personales**, hecha con Flutter y con
 almacenamiento 100 % local en SQLite. Interfaz en español y moneda principal **USD**
-(configurable en Ajustes entre USD, EUR, MXN, COP, ARS, PEN, CLP, GBP y BRL).
+(configurable en Ajustes entre USD, EUR, MXN, COP, ARS, PEN, CLP, GBP y BRL)..
 
 ## Funcionalidades (MVP intermedio)
 
