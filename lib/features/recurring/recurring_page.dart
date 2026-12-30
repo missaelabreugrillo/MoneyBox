@@ -11,6 +11,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/surface_card.dart';
 import '../../data/database/app_database.dart';
@@ -71,11 +72,14 @@ class RecurringPage extends ConsumerWidget {
             generated == 0
                 ? 'Regla reactivada.'
                 : (generated == 1
-                    ? 'Regla reactivada. Se generó 1 movimiento pendiente.'
-                    : 'Regla reactivada. Se generaron $generated movimientos pendientes.'),
+                      ? 'Regla reactivada. Se generó 1 movimiento pendiente.'
+                      : 'Regla reactivada. Se generaron $generated movimientos pendientes.'),
           );
         } else {
-          showAppSnack(context, 'Regla pausada. No se generarán más movimientos.');
+          showAppSnack(
+            context,
+            'Regla pausada. No se generarán más movimientos.',
+          );
         }
       }
     } catch (error) {
@@ -108,11 +112,14 @@ class RecurringPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rulesAsync = ref.watch(recurringRulesProvider);
-    final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
+    final categories =
+        ref.watch(categoriesProvider).value ?? const <Category>[];
     final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
     final currencyCode = ref.watch(appSettingsProvider).currencyCode;
 
-    final categoriesById = {for (final category in categories) category.id: category};
+    final categoriesById = {
+      for (final category in categories) category.id: category,
+    };
     final accountsById = {for (final account in accounts) account.id: account};
 
     return PageScaffold(
@@ -131,7 +138,9 @@ class RecurringPage extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: context.colors.primary.withValues(alpha: context.isDark ? 0.14 : 0.07),
+              color: context.colors.primary.withValues(
+                alpha: context.isDark ? 0.14 : 0.07,
+              ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: context.colors.primary.withValues(alpha: 0.22),
@@ -140,7 +149,11 @@ class RecurringPage extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.auto_awesome_rounded, size: 18, color: context.colors.primary),
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 18,
+                  color: context.colors.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -165,8 +178,7 @@ class RecurringPage extends ConsumerWidget {
                     child: EmptyState(
                       icon: Icons.event_repeat_rounded,
                       title: 'Aún no tienes reglas recurrentes',
-                      message:
-                          'Automatiza tu salario, el alquiler, los servicios o tus suscripciones. Se registrarán solos en la fecha indicada.',
+                      message: 'Automatiza tu salario, el alquiler, los servicios o tus suscripciones. Se registrarán solos en la fecha indicada.',
                       action: FilledButton.icon(
                         onPressed: () => _newRule(context, ref),
                         icon: const Icon(Icons.add_rounded, size: 18),
@@ -182,20 +194,26 @@ class RecurringPage extends ConsumerWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final rule = rules[index];
-                    return _RuleCard(
-                      rule: rule,
-                      category: categoriesById[rule.categoryId],
-                      account: accountsById[rule.accountId],
-                      currencyCode: currencyCode,
-                      onToggle: () => _toggleRule(context, ref, rule),
-                      onAction: (action) {
-                        switch (action) {
-                          case _RuleAction.edit:
-                            _editRule(context, ref, rule);
-                          case _RuleAction.delete:
-                            _deleteRule(context, ref, rule);
-                        }
-                      },
+                    return FadeSlideIn(
+                      key: ValueKey('rule_${rule.id}'),
+                      delay: Duration(
+                        milliseconds: 40 * (index < 8 ? index : 8),
+                      ),
+                      child: _RuleCard(
+                        rule: rule,
+                        category: categoriesById[rule.categoryId],
+                        account: accountsById[rule.accountId],
+                        currencyCode: currencyCode,
+                        onToggle: () => _toggleRule(context, ref, rule),
+                        onAction: (action) {
+                          switch (action) {
+                            case _RuleAction.edit:
+                              _editRule(context, ref, rule);
+                            case _RuleAction.delete:
+                              _deleteRule(context, ref, rule);
+                          }
+                        },
+                      ),
                     );
                   },
                 );
@@ -237,7 +255,9 @@ class _RuleCard extends StatelessWidget {
       if (category != null) category.name,
     ];
 
-    return Opacity(
+    return AnimatedOpacity(
+      duration: AppMotion.medium,
+      curve: Curves.easeOut,
       opacity: rule.isActive ? 1 : 0.68,
       child: SurfaceCard(
         child: Padding(
@@ -273,7 +293,10 @@ class _RuleCard extends StatelessWidget {
                         if (!rule.isActive) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: context.subtleFill,
                               borderRadius: BorderRadius.circular(20),
@@ -304,7 +327,11 @@ class _RuleCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.event_repeat_rounded, size: 13, color: context.mutedColor),
+                        Icon(
+                          Icons.event_repeat_rounded,
+                          size: 13,
+                          color: context.mutedColor,
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -345,7 +372,11 @@ class _RuleCard extends StatelessWidget {
               ),
               PopupMenuButton<_RuleAction>(
                 tooltip: 'Opciones',
-                icon: Icon(Icons.more_vert_rounded, color: context.mutedColor, size: 20),
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: context.mutedColor,
+                  size: 20,
+                ),
                 onSelected: onAction,
                 itemBuilder: (menuContext) => [
                   const PopupMenuItem(

@@ -8,6 +8,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/surface_card.dart';
 import '../../data/database/app_database.dart';
@@ -48,16 +49,22 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
     final transactions =
         ref.read(transactionsProvider).value ?? const <TransactionView>[];
     final budgets = ref.read(budgetsProvider).value ?? const <Budget>[];
-    final rules = ref.read(recurringRulesProvider).value ?? const <RecurringRule>[];
+    final rules =
+        ref.read(recurringRulesProvider).value ?? const <RecurringRule>[];
 
-    final transactionCount =
-        transactions.where((view) => view.tx.categoryId == category.id).length;
-    final budgetCount =
-        budgets.where((budget) => budget.categoryId == category.id).length;
-    final ruleCount =
-        rules.where((rule) => rule.categoryId == category.id).length;
+    final transactionCount = transactions
+        .where((view) => view.tx.categoryId == category.id)
+        .length;
+    final budgetCount = budgets
+        .where((budget) => budget.categoryId == category.id)
+        .length;
+    final ruleCount = rules
+        .where((rule) => rule.categoryId == category.id)
+        .length;
 
-    final message = StringBuffer('Se eliminará la categoría "${category.name}".');
+    final message = StringBuffer(
+      'Se eliminará la categoría "${category.name}".',
+    );
     if (transactionCount > 0) {
       message.write(
         transactionCount == 1
@@ -93,7 +100,10 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
     if (confirmed != true) return;
 
     try {
-      await ref.read(databaseProvider).categoriesDao.deleteCategory(category.id);
+      await ref
+          .read(databaseProvider)
+          .categoriesDao
+          .deleteCategory(category.id);
       if (mounted) showAppSnack(context, 'Categoría eliminada.');
     } catch (error) {
       if (mounted) showErrorSnack(context, error);
@@ -115,23 +125,25 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
     final transactionsAsync = ref.watch(transactionsProvider);
     final all = categoriesAsync.value ?? const <Category>[];
 
-    final expenseCount =
-        all.where((category) => category.type == TransactionType.expense).length;
-    final incomeCount =
-        all.where((category) => category.type == TransactionType.income).length;
+    final expenseCount = all
+        .where((category) => category.type == TransactionType.expense)
+        .length;
+    final incomeCount = all
+        .where((category) => category.type == TransactionType.income)
+        .length;
 
     final transactionCounts = <int, int>{};
     for (final view in transactionsAsync.value ?? const <TransactionView>[]) {
       final categoryId = view.tx.categoryId;
       if (categoryId != null) {
-        transactionCounts[categoryId] = (transactionCounts[categoryId] ?? 0) + 1;
+        transactionCounts[categoryId] =
+            (transactionCounts[categoryId] ?? 0) + 1;
       }
     }
 
     return PageScaffold(
       title: 'Categorías',
-      subtitle:
-          'Crea, edita o elimina las categorías con las que clasificas tus ingresos y gastos.',
+      subtitle: 'Crea, edita o elimina las categorías con las que clasificas tus ingresos y gastos.',
       actions: [
         FilledButton.icon(
           onPressed: _newCategory,
@@ -214,19 +226,28 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                       final columns = constraints.maxWidth >= 860 ? 3 : 2;
                       const spacing = 14.0;
                       final cardWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
                       return Wrap(
                         spacing: spacing,
                         runSpacing: spacing,
                         children: [
-                          for (final category in visible)
+                          for (var i = 0; i < visible.length; i++)
                             SizedBox(
                               width: cardWidth,
-                              child: _CategoryCard(
-                                category: category,
-                                transactionCount: transactionCounts[category.id] ?? 0,
-                                onEdit: () => _editCategory(category),
-                                onAction: (action) => _handleAction(category, action),
+                              child: FadeSlideIn(
+                                key: ValueKey('category_${visible[i].id}'),
+                                delay: Duration(
+                                  milliseconds: 35 * (i < 8 ? i : 8),
+                                ),
+                                child: _CategoryCard(
+                                  category: visible[i],
+                                  transactionCount:
+                                      transactionCounts[visible[i].id] ?? 0,
+                                  onEdit: () => _editCategory(visible[i]),
+                                  onAction: (action) =>
+                                      _handleAction(visible[i], action),
+                                ),
                               ),
                             ),
                         ],
@@ -261,11 +282,12 @@ class _CategoryCard extends StatelessWidget {
     final usageLabel = transactionCount == 0
         ? 'Sin movimientos'
         : transactionCount == 1
-            ? '1 movimiento'
-            : '$transactionCount movimientos';
+        ? '1 movimiento'
+        : '$transactionCount movimientos';
     final originLabel = category.isDefault ? 'Predeterminada' : 'Personalizada';
 
     return SurfaceCard(
+      hoverable: true,
       child: InkWell(
         onTap: onEdit,
         child: Padding(
@@ -306,7 +328,11 @@ class _CategoryCard extends StatelessWidget {
               ),
               PopupMenuButton<_CategoryAction>(
                 tooltip: 'Opciones',
-                icon: Icon(Icons.more_vert_rounded, color: context.mutedColor, size: 20),
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: context.mutedColor,
+                  size: 20,
+                ),
                 onSelected: onAction,
                 itemBuilder: (menuContext) => [
                   const PopupMenuItem(

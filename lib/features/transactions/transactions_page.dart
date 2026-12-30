@@ -10,6 +10,7 @@ import '../../core/widgets/async_value_view.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/month_selector.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/surface_card.dart';
@@ -80,7 +81,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 
   Future<void> _openNew() async {
-    final saved = await showTransactionDialog(context, initialType: _typeFilter);
+    final saved = await showTransactionDialog(
+      context,
+      initialType: _typeFilter,
+    );
     if (saved == true && mounted) {
       showAppSnack(context, 'Movimiento guardado correctamente.');
     }
@@ -129,7 +133,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   bool _matches(TransactionView view, String query, MonthKey? month) {
     final tx = view.tx;
     if (_typeFilter != null && tx.type != _typeFilter) return false;
-    if (month != null && (tx.date.year != month.year || tx.date.month != month.month)) {
+    if (month != null &&
+        (tx.date.year != month.year || tx.date.month != month.month)) {
       return false;
     }
     if (query.isEmpty) return true;
@@ -162,8 +167,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     final suffix = day == today
         ? ' · Hoy'
         : day == today.subtract(const Duration(days: 1))
-            ? ' · Ayer'
-            : '';
+        ? ' · Ayer'
+        : '';
     return '$weekday, ${formatDateLong(day)}$suffix';
   }
 
@@ -192,8 +197,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                 child: EmptyState(
                   icon: Icons.receipt_long_rounded,
                   title: 'Aún no hay movimientos',
-                  message:
-                      'Registra tu primer ingreso, gasto o transferencia y aquí verás el historial completo.',
+                  message: 'Registra tu primer ingreso, gasto o transferencia y aquí verás el historial completo.',
                   action: FilledButton.icon(
                     onPressed: _openNew,
                     icon: const Icon(Icons.add_rounded, size: 18),
@@ -213,7 +217,9 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
               .where((view) => view.isExpense)
               .fold<int>(0, (sum, view) => sum + view.tx.amountCents);
           final net = income - expense;
-          final netColor = net < 0 ? context.colors.error : FinanceColors.income;
+          final netColor = net < 0
+              ? context.colors.error
+              : FinanceColors.income;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,12 +234,18 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                         onChanged: (value) => setState(() => _query = value),
                         decoration: InputDecoration(
                           hintText: 'Buscar por categoría, cuenta o nota...',
-                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                          ),
                           suffixIcon: _query.isEmpty
                               ? null
                               : IconButton(
                                   tooltip: 'Borrar búsqueda',
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() => _query = '');
@@ -319,12 +331,18 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       children: [
                         _SummaryLabel(
                           label: 'Ingresos',
-                          value: formatMoney(income, currencyCode: currencyCode),
+                          value: formatMoney(
+                            income,
+                            currencyCode: currencyCode,
+                          ),
                           color: FinanceColors.income,
                         ),
                         _SummaryLabel(
                           label: 'Gastos',
-                          value: formatMoney(expense, currencyCode: currencyCode),
+                          value: formatMoney(
+                            expense,
+                            currencyCode: currencyCode,
+                          ),
                           color: FinanceColors.expense,
                         ),
                         _SummaryLabel(
@@ -347,11 +365,13 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     ? EmptyState(
                         icon: Icons.search_off_rounded,
                         title: 'Sin resultados',
-                        message:
-                            'No hay movimientos que coincidan con los filtros seleccionados.',
+                        message: 'No hay movimientos que coincidan con los filtros seleccionados.',
                         action: OutlinedButton.icon(
                           onPressed: _clearFilters,
-                          icon: const Icon(Icons.filter_alt_off_rounded, size: 17),
+                          icon: const Icon(
+                            Icons.filter_alt_off_rounded,
+                            size: 17,
+                          ),
                           label: const Text('Limpiar filtros'),
                         ),
                       )
@@ -375,54 +395,77 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                             );
                           }
                           final group = groups[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _dayTitle(group.date),
-                                          style: context.textTheme.bodySmall?.copyWith(
-                                            color: context.mutedColor,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
+                          final dayKey =
+                              '${group.date.year}-${group.date.month}-${group.date.day}';
+                          return FadeSlideIn(
+                            key: ValueKey('tx_day_$dayKey'),
+                            duration: AppMotion.medium,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      4,
+                                      6,
+                                      4,
+                                      8,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _dayTitle(group.date),
+                                            style: context.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: context.mutedColor,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                           ),
                                         ),
-                                      ),
-                                      Text(
-                                        '${group.items.length} ${group.items.length == 1 ? 'movimiento' : 'movimientos'}',
-                                        style: context.textTheme.bodySmall?.copyWith(
-                                          color: context.mutedColor,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SurfaceCard(
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  child: Column(
-                                    children: [
-                                      for (var i = 0; i < group.items.length; i++) ...[
-                                        if (i > 0)
-                                          const Divider(height: 1, indent: 62),
-                                        TransactionTile(
-                                          view: group.items[i],
-                                          currencyCode: currencyCode,
-                                          onTap: () => _edit(group.items[i]),
-                                          onEdit: () => _edit(group.items[i]),
-                                          onDelete: () => _delete(group.items[i]),
+                                        Text(
+                                          '${group.items.length} ${group.items.length == 1 ? 'movimiento' : 'movimientos'}',
+                                          style: context.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: context.mutedColor,
+                                                fontSize: 12,
+                                              ),
                                         ),
                                       ],
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  SurfaceCard(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        for (
+                                          var i = 0;
+                                          i < group.items.length;
+                                          i++
+                                        ) ...[
+                                          if (i > 0)
+                                            const Divider(
+                                              height: 1,
+                                              indent: 62,
+                                            ),
+                                          TransactionTile(
+                                            view: group.items[i],
+                                            currencyCode: currencyCode,
+                                            onTap: () => _edit(group.items[i]),
+                                            onEdit: () => _edit(group.items[i]),
+                                            onDelete: () =>
+                                                _delete(group.items[i]),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },

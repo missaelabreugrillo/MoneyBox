@@ -12,6 +12,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/charts.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/surface_card.dart';
@@ -53,10 +54,8 @@ class DashboardPage extends ConsumerWidget {
       ],
       child: AsyncValueView<DashboardData>(
         value: dashboard,
-        builder: (context, data) => _DashboardContent(
-          data: data,
-          currencyCode: currencyCode,
-        ),
+        builder: (context, data) =>
+            _DashboardContent(data: data, currencyCode: currencyCode),
       ),
     );
   }
@@ -75,7 +74,10 @@ class _DashboardContent extends ConsumerWidget {
     }
   }
 
-  Future<void> _editTransaction(BuildContext context, TransactionView view) async {
+  Future<void> _editTransaction(
+    BuildContext context,
+    TransactionView view,
+  ) async {
     final saved = await showTransactionDialog(context, editing: view);
     if (saved == true && context.mounted) {
       showAppSnack(context, 'Movimiento actualizado.');
@@ -97,90 +99,91 @@ class _DashboardContent extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: StatCard(
-                  title: 'Saldo total',
-                  value: formatMoney(data.totalBalanceCents, currencyCode: currencyCode),
-                  icon: Icons.account_balance_wallet_rounded,
-                  color: colors.primary,
-                  subtitle:
-                      '$activeAccounts ${activeAccounts == 1 ? 'cuenta activa' : 'cuentas activas'}',
-                  subtitleIcon: Icons.account_balance_outlined,
+                child: FadeSlideIn(
+                  child: StatCard(
+                    title: 'Saldo total',
+                    value: formatMoney(
+                      data.totalBalanceCents,
+                      currencyCode: currencyCode,
+                    ),
+                    valueCents: data.totalBalanceCents,
+                    currencyCode: currencyCode,
+                    icon: Icons.account_balance_wallet_rounded,
+                    color: colors.primary,
+                    subtitle:
+                        '$activeAccounts ${activeAccounts == 1 ? 'cuenta activa' : 'cuentas activas'}',
+                    subtitleIcon: Icons.account_balance_outlined,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: StatCard(
-                  title: 'Ingresos del mes',
-                  value: formatMoney(data.monthIncomeCents, currencyCode: currencyCode),
-                  icon: Icons.south_west_rounded,
-                  color: FinanceColors.income,
-                  subtitle: 'Recibidos en ${formatMonthYear(data.monthKey)}',
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 50),
+                  child: StatCard(
+                    title: 'Ingresos del mes',
+                    value: formatMoney(
+                      data.monthIncomeCents,
+                      currencyCode: currencyCode,
+                    ),
+                    valueCents: data.monthIncomeCents,
+                    currencyCode: currencyCode,
+                    icon: Icons.south_west_rounded,
+                    color: FinanceColors.income,
+                    subtitle: 'Recibidos en ${formatMonthYear(data.monthKey)}',
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: StatCard(
-                  title: 'Gastos del mes',
-                  value: formatMoney(data.monthExpenseCents, currencyCode: currencyCode),
-                  icon: Icons.north_east_rounded,
-                  color: FinanceColors.expense,
-                  subtitle: change == null
-                      ? 'Sin gastos el mes anterior'
-                      : '${change >= 0 ? '+' : ''}${(change * 100).toStringAsFixed(0)}% frente al mes anterior',
-                  subtitleIcon: change == null
-                      ? null
-                      : (change > 0
-                          ? Icons.arrow_upward_rounded
-                          : Icons.arrow_downward_rounded),
-                  subtitleColor: change == null
-                      ? null
-                      : (change > 0 ? FinanceColors.expense : FinanceColors.income),
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 100),
+                  child: StatCard(
+                    title: 'Gastos del mes',
+                    value: formatMoney(
+                      data.monthExpenseCents,
+                      currencyCode: currencyCode,
+                    ),
+                    valueCents: data.monthExpenseCents,
+                    currencyCode: currencyCode,
+                    icon: Icons.north_east_rounded,
+                    color: FinanceColors.expense,
+                    subtitle: change == null
+                        ? 'Sin gastos el mes anterior'
+                        : '${change >= 0 ? '+' : ''}${(change * 100).toStringAsFixed(0)}% frente al mes anterior',
+                    subtitleIcon: change == null
+                        ? null
+                        : (change > 0
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded),
+                    subtitleColor: change == null
+                        ? null
+                        : (change > 0
+                              ? FinanceColors.expense
+                              : FinanceColors.income),
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: StatCard(
-                  title: 'Ahorro del mes',
-                  value: formatMoney(
-                    data.monthNetCents,
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 150),
+                  child: StatCard(
+                    title: 'Ahorro del mes',
+                    value: formatMoney(
+                      data.monthNetCents,
+                      currencyCode: currencyCode,
+                      showPlus: true,
+                    ),
+                    valueCents: data.monthNetCents,
                     currencyCode: currencyCode,
                     showPlus: true,
-                  ),
-                  icon: Icons.savings_rounded,
-                  color: FinanceColors.transfer,
-                  valueColor: data.monthNetCents < 0 ? colors.error : null,
-                  subtitle:
-                      'Tasa de ahorro: ${data.monthIncomeCents <= 0 ? '—' : '${(data.savingsRate * 100).toStringAsFixed(0)}%'}',
-                  subtitleIcon: Icons.percent_rounded,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: SectionCard(
-                  title: 'Flujo de los últimos 6 meses',
-                  subtitle: 'Compara tus ingresos y gastos mes a mes',
-                  child: IncomeExpenseLineChart(
-                    points: data.lastSixMonths,
-                    currencyCode: currencyCode,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                flex: 2,
-                child: SectionCard(
-                  title: 'Gastos por categoría',
-                  subtitle: formatMonthYear(data.monthKey),
-                  child: CategoryDonut(
-                    slices: data.expenseByCategory,
-                    currencyCode: currencyCode,
-                    emptyMessage: 'Aún no hay gastos este mes',
+                    icon: Icons.savings_rounded,
+                    color: FinanceColors.transfer,
+                    valueColor: data.monthNetCents < 0 ? colors.error : null,
+                    subtitle:
+                        'Tasa de ahorro: ${data.monthIncomeCents <= 0 ? '—' : '${(data.savingsRate * 100).toStringAsFixed(0)}%'}',
+                    subtitleIcon: Icons.percent_rounded,
                   ),
                 ),
               ),
@@ -192,87 +195,132 @@ class _DashboardContent extends ConsumerWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: SectionCard(
-                  title: 'Movimientos recientes',
-                  trailing: TextButton(
-                    onPressed: () => context.go('/transactions'),
-                    child: const Text('Ver todos'),
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 200),
+                  child: SectionCard(
+                    title: 'Flujo de los últimos 6 meses',
+                    subtitle: 'Compara tus ingresos y gastos mes a mes',
+                    child: IncomeExpenseLineChart(
+                      points: data.lastSixMonths,
+                      currencyCode: currencyCode,
+                    ),
                   ),
-                  child: data.recentTransactions.isEmpty
-                      ? EmptyState(
-                          compact: true,
-                          icon: Icons.receipt_long_rounded,
-                          title: 'Aún no hay movimientos',
-                          message:
-                              'Registra tu primer ingreso o gasto para verlo aquí.',
-                          action: FilledButton.tonalIcon(
-                            onPressed: () => _newTransaction(context, ref),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Registrar movimiento'),
-                          ),
-                        )
-                      : Column(
-                          children: [
-                            for (var i = 0; i < data.recentTransactions.length; i++) ...[
-                              if (i > 0) const Divider(height: 1),
-                              TransactionTile(
-                                view: data.recentTransactions[i],
-                                currencyCode: currencyCode,
-                                onTap: () => _editTransaction(
-                                  context,
-                                  data.recentTransactions[i],
-                                ),
-                                onEdit: () => _editTransaction(
-                                  context,
-                                  data.recentTransactions[i],
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
                 ),
               ),
               const SizedBox(width: 20),
               Expanded(
                 flex: 2,
-                child: SectionCard(
-                  title: 'Presupuestos del mes',
-                  trailing: TextButton(
-                    onPressed: () => context.go('/budgets'),
-                    child: const Text('Gestionar'),
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 250),
+                  child: SectionCard(
+                    title: 'Gastos por categoría',
+                    subtitle: formatMonthYear(data.monthKey),
+                    child: CategoryDonut(
+                      slices: data.expenseByCategory,
+                      currencyCode: currencyCode,
+                      emptyMessage: 'Aún no hay gastos este mes',
+                    ),
                   ),
-                  child: data.budgets.isEmpty
-                      ? EmptyState(
-                          compact: true,
-                          icon: Icons.pie_chart_outline_rounded,
-                          title: 'Sin presupuestos este mes',
-                          message:
-                              'Define límites de gasto por categoría para controlar mejor tu dinero.',
-                          action: OutlinedButton(
-                            onPressed: () => context.go('/budgets'),
-                            child: const Text('Crear presupuesto'),
-                          ),
-                        )
-                      : Column(
-                          children: [
-                            for (final status in data.budgets.take(4))
-                              _BudgetMiniRow(
-                                status: status,
-                                currencyCode: currencyCode,
-                              ),
-                            if (data.budgets.length > 4)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  'Y ${data.budgets.length - 4} presupuestos más',
-                                  style: context.textTheme.bodySmall?.copyWith(
-                                    color: context.mutedColor,
-                                    fontSize: 12.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 290),
+                  child: SectionCard(
+                    title: 'Movimientos recientes',
+                    trailing: TextButton(
+                      onPressed: () => context.go('/transactions'),
+                      child: const Text('Ver todos'),
+                    ),
+                    child: data.recentTransactions.isEmpty
+                        ? EmptyState(
+                            compact: true,
+                            icon: Icons.receipt_long_rounded,
+                            title: 'Aún no hay movimientos',
+                            message: 'Registra tu primer ingreso o gasto para verlo aquí.',
+                            action: FilledButton.tonalIcon(
+                              onPressed: () => _newTransaction(context, ref),
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: const Text('Registrar movimiento'),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < data.recentTransactions.length;
+                                i++
+                              ) ...[
+                                if (i > 0) const Divider(height: 1),
+                                TransactionTile(
+                                  view: data.recentTransactions[i],
+                                  currencyCode: currencyCode,
+                                  onTap: () => _editTransaction(
+                                    context,
+                                    data.recentTransactions[i],
+                                  ),
+                                  onEdit: () => _editTransaction(
+                                    context,
+                                    data.recentTransactions[i],
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
+                              ],
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                flex: 2,
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 330),
+                  child: SectionCard(
+                    title: 'Presupuestos del mes',
+                    trailing: TextButton(
+                      onPressed: () => context.go('/budgets'),
+                      child: const Text('Gestionar'),
+                    ),
+                    child: data.budgets.isEmpty
+                        ? EmptyState(
+                            compact: true,
+                            icon: Icons.pie_chart_outline_rounded,
+                            title: 'Sin presupuestos este mes',
+                            message: 'Define límites de gasto por categoría para controlar mejor tu dinero.',
+                            action: OutlinedButton(
+                              onPressed: () => context.go('/budgets'),
+                              child: const Text('Crear presupuesto'),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              for (final status in data.budgets.take(4))
+                                _BudgetMiniRow(
+                                  status: status,
+                                  currencyCode: currencyCode,
+                                ),
+                              if (data.budgets.length > 4)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    'Y ${data.budgets.length - 4} presupuestos más',
+                                    style: context.textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: context.mutedColor,
+                                          fontSize: 12.5,
+                                        ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ],
@@ -283,62 +331,69 @@ class _DashboardContent extends ConsumerWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: SectionCard(
-                  title: 'Metas de ahorro',
-                  trailing: TextButton(
-                    onPressed: () => context.go('/goals'),
-                    child: const Text('Ver metas'),
-                  ),
-                  child: data.goals.isEmpty
-                      ? EmptyState(
-                          compact: true,
-                          icon: Icons.savings_outlined,
-                          title: 'Aún no tienes metas de ahorro',
-                          message:
-                              'Crea una meta, como un fondo de emergencia o un viaje, y registra tus aportes.',
-                          action: OutlinedButton(
-                            onPressed: () => context.go('/goals'),
-                            child: const Text('Crear una meta'),
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 370),
+                  child: SectionCard(
+                    title: 'Metas de ahorro',
+                    trailing: TextButton(
+                      onPressed: () => context.go('/goals'),
+                      child: const Text('Ver metas'),
+                    ),
+                    child: data.goals.isEmpty
+                        ? EmptyState(
+                            compact: true,
+                            icon: Icons.savings_outlined,
+                            title: 'Aún no tienes metas de ahorro',
+                            message: 'Crea una meta, como un fondo de emergencia o un viaje, y registra tus aportes.',
+                            action: OutlinedButton(
+                              onPressed: () => context.go('/goals'),
+                              child: const Text('Crear una meta'),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              for (final goal in data.goals.take(3))
+                                _GoalMiniRow(
+                                  goal: goal,
+                                  currencyCode: currencyCode,
+                                ),
+                            ],
                           ),
-                        )
-                      : Column(
-                          children: [
-                            for (final goal in data.goals.take(3))
-                              _GoalMiniRow(goal: goal, currencyCode: currencyCode),
-                          ],
-                        ),
+                  ),
                 ),
               ),
               const SizedBox(width: 20),
               Expanded(
                 flex: 2,
-                child: SectionCard(
-                  title: 'Próximos recurrentes',
-                  trailing: TextButton(
-                    onPressed: () => context.go('/recurring'),
-                    child: const Text('Ver todas'),
-                  ),
-                  child: data.upcomingRecurring.isEmpty
-                      ? EmptyState(
-                          compact: true,
-                          icon: Icons.event_repeat_rounded,
-                          title: 'Sin movimientos recurrentes',
-                          message:
-                              'Automatiza tu salario, el alquiler o tus suscripciones.',
-                          action: OutlinedButton(
-                            onPressed: () => context.go('/recurring'),
-                            child: const Text('Crear regla'),
+                child: FadeSlideIn(
+                  delay: const Duration(milliseconds: 410),
+                  child: SectionCard(
+                    title: 'Próximos recurrentes',
+                    trailing: TextButton(
+                      onPressed: () => context.go('/recurring'),
+                      child: const Text('Ver todas'),
+                    ),
+                    child: data.upcomingRecurring.isEmpty
+                        ? EmptyState(
+                            compact: true,
+                            icon: Icons.event_repeat_rounded,
+                            title: 'Sin movimientos recurrentes',
+                            message: 'Automatiza tu salario, el alquiler o tus suscripciones.',
+                            action: OutlinedButton(
+                              onPressed: () => context.go('/recurring'),
+                              child: const Text('Crear regla'),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              for (final rule in data.upcomingRecurring.take(4))
+                                _RecurringMiniRow(
+                                  rule: rule,
+                                  currencyCode: currencyCode,
+                                ),
+                            ],
                           ),
-                        )
-                      : Column(
-                          children: [
-                            for (final rule in data.upcomingRecurring.take(4))
-                              _RecurringMiniRow(
-                                rule: rule,
-                                currencyCode: currencyCode,
-                              ),
-                          ],
-                        ),
+                  ),
                 ),
               ),
             ],
@@ -362,8 +417,8 @@ class _BudgetMiniRow extends StatelessWidget {
     final barColor = status.isOverBudget
         ? colors.error
         : status.isNearLimit
-            ? FinanceColors.warning
-            : categoryColor;
+        ? FinanceColors.warning
+        : categoryColor;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -405,14 +460,11 @@ class _BudgetMiniRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: status.progressClamped,
-                    minHeight: 6,
-                    backgroundColor: categoryColor.withValues(alpha: 0.15),
-                    color: barColor,
-                  ),
+                AnimatedProgressBar(
+                  value: status.progressClamped,
+                  minHeight: 6,
+                  backgroundColor: categoryColor.withValues(alpha: 0.15),
+                  color: barColor,
                 ),
                 const SizedBox(height: 5),
                 Text(
@@ -422,7 +474,9 @@ class _BudgetMiniRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.bodySmall?.copyWith(
-                    color: status.isOverBudget ? colors.error : context.mutedColor,
+                    color: status.isOverBudget
+                        ? colors.error
+                        : context.mutedColor,
                     fontSize: 12,
                   ),
                 ),
@@ -490,14 +544,11 @@ class _GoalMiniRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: goal.progressClamped,
-                    minHeight: 6,
-                    backgroundColor: color.withValues(alpha: 0.15),
-                    color: color,
-                  ),
+                AnimatedProgressBar(
+                  value: goal.progressClamped,
+                  minHeight: 6,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                  color: color,
                 ),
                 const SizedBox(height: 5),
                 Text(

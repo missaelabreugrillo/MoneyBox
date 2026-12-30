@@ -76,7 +76,7 @@ Con la versión release ya compilada y Inno Setup 6 instalado:
 & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' installer\MoneyBox.iss
 ```
 
-El instalador queda en `dist\MoneyBox-Setup-1.0.0.exe`. Instala la aplicación en
+El instalador queda en `dist\MoneyBox-Setup-1.0.2.exe`. Instala la aplicación en
 `C:\Program Files\MoneyBox` (o la carpeta que elija el usuario), crea los accesos directos del
 menú Inicio y, opcionalmente, del escritorio, y añade el desinstalador. El script
 `installer\MoneyBox.iss` incluye todo lo necesario de la carpeta `Release`; si se cambia la

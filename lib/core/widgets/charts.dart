@@ -8,6 +8,7 @@ import '../constants/catalog.dart';
 import '../theme/context_x.dart';
 import '../utils/app_dates.dart';
 import '../utils/money.dart';
+import 'motion.dart';
 
 /// Calcula un intervalo "redondo" (1, 2, 2.5, 5, 10...) para el eje vertical.
 double _niceInterval(double maxValue) {
@@ -250,12 +251,13 @@ class IncomeExpenseLineChart extends StatelessWidget {
                   FinanceColors.income,
                   fill: true,
                 ),
-                bar(
-                  [for (final point in points) point.expenseCents],
-                  FinanceColors.expense,
-                ),
+                bar([
+                  for (final point in points) point.expenseCents,
+                ], FinanceColors.expense),
               ],
             ),
+            duration: AppMotion.slow,
+            curve: AppMotion.curve,
           ),
         ),
       ],
@@ -426,6 +428,8 @@ class MonthlyBarsChart extends StatelessWidget {
                   ),
               ],
             ),
+            duration: AppMotion.slow,
+            curve: AppMotion.curve,
           ),
         ),
       ],
@@ -516,6 +520,8 @@ class CategoryDonut extends StatelessWidget {
                       ),
                   ],
                 ),
+                duration: AppMotion.slow,
+                curve: AppMotion.curve,
               ),
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -528,11 +534,19 @@ class CategoryDonut extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    formatMoneyCompact(total, currencyCode: currencyCode),
-                    style: context.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: total.toDouble()),
+                    duration: AppMotion.slow,
+                    curve: AppMotion.curve,
+                    builder: (context, value, _) => Text(
+                      formatMoneyCompact(
+                        value.round(),
+                        currencyCode: currencyCode,
+                      ),
+                      style: context.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ],
@@ -581,7 +595,10 @@ class CategoryDonut extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        formatMoney(slice.amountCents, currencyCode: currencyCode),
+                        formatMoney(
+                          slice.amountCents,
+                          currencyCode: currencyCode,
+                        ),
                         style: context.textTheme.bodySmall?.copyWith(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,

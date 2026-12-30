@@ -8,7 +8,7 @@
 ;   flutter build windows --release
 
 #define MyAppName "MoneyBox"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "MoneyBox"
 #define MyAppExeName "money_box.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -22,7 +22,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.2.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Instalador de {#MyAppName}
 VersionInfoProductName={#MyAppName}

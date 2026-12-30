@@ -9,6 +9,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/surface_card.dart';
@@ -76,10 +77,7 @@ class GoalsPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _openHistory(
-    BuildContext context,
-    GoalProgress progress,
-  ) async {
+  Future<void> _openHistory(BuildContext context, GoalProgress progress) async {
     await showGoalContributionsDialog(context, goalId: progress.goal.id);
   }
 
@@ -102,12 +100,22 @@ class GoalsPage extends ConsumerWidget {
         value: goalsAsync,
         builder: (context, goals) {
           final now = DateTime.now();
-          final active = [for (final goal in goals) if (!goal.isCompleted) goal];
-          final completed = [for (final goal in goals) if (goal.isCompleted) goal];
-          final totalSaved =
-              goals.fold<int>(0, (sum, goal) => sum + goal.savedCents);
-          final totalTarget =
-              goals.fold<int>(0, (sum, goal) => sum + goal.targetCents);
+          final active = [
+            for (final goal in goals)
+              if (!goal.isCompleted) goal,
+          ];
+          final completed = [
+            for (final goal in goals)
+              if (goal.isCompleted) goal,
+          ];
+          final totalSaved = goals.fold<int>(
+            0,
+            (sum, goal) => sum + goal.savedCents,
+          );
+          final totalTarget = goals.fold<int>(
+            0,
+            (sum, goal) => sum + goal.targetCents,
+          );
           final overall = totalTarget <= 0 ? 0.0 : totalSaved / totalTarget;
 
           return SingleChildScrollView(
@@ -119,34 +127,52 @@ class GoalsPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: StatCard(
-                        title: 'Metas activas',
-                        value: '${active.length}',
-                        icon: Icons.flag_rounded,
-                        color: context.colors.primary,
-                        subtitle:
-                            '${completed.length} ${completed.length == 1 ? 'meta completada' : 'metas completadas'}',
+                      child: FadeSlideIn(
+                        child: StatCard(
+                          title: 'Metas activas',
+                          value: '${active.length}',
+                          icon: Icons.flag_rounded,
+                          color: context.colors.primary,
+                          subtitle:
+                              '${completed.length} ${completed.length == 1 ? 'meta completada' : 'metas completadas'}',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: StatCard(
-                        title: 'Total ahorrado',
-                        value: formatMoney(totalSaved, currencyCode: currencyCode),
-                        icon: Icons.savings_rounded,
-                        color: const Color(0xFF16A34A),
-                        subtitle: 'Suma de todos tus aportes',
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 60),
+                        child: StatCard(
+                          title: 'Total ahorrado',
+                          value: formatMoney(
+                            totalSaved,
+                            currencyCode: currencyCode,
+                          ),
+                          valueCents: totalSaved,
+                          currencyCode: currencyCode,
+                          icon: Icons.savings_rounded,
+                          color: const Color(0xFF16A34A),
+                          subtitle: 'Suma de todos tus aportes',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: StatCard(
-                        title: 'Objetivo total',
-                        value: formatMoney(totalTarget, currencyCode: currencyCode),
-                        icon: Icons.track_changes_rounded,
-                        color: const Color(0xFF2563EB),
-                        subtitle:
-                            'Progreso global: ${(overall.clamp(0.0, 9.99) * 100).toStringAsFixed(0)}%',
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 120),
+                        child: StatCard(
+                          title: 'Objetivo total',
+                          value: formatMoney(
+                            totalTarget,
+                            currencyCode: currencyCode,
+                          ),
+                          valueCents: totalTarget,
+                          currencyCode: currencyCode,
+                          icon: Icons.track_changes_rounded,
+                          color: const Color(0xFF2563EB),
+                          subtitle:
+                              'Progreso global: ${(overall.clamp(0.0, 9.99) * 100).toStringAsFixed(0)}%',
+                        ),
                       ),
                     ),
                   ],
@@ -157,8 +183,7 @@ class GoalsPage extends ConsumerWidget {
                     child: EmptyState(
                       icon: Icons.savings_outlined,
                       title: 'Aún no tienes metas de ahorro',
-                      message:
-                          'Crea una meta, define cuánto quieres ahorrar y registra tus aportes para ver tu avance.',
+                      message: 'Crea una meta, define cuánto quieres ahorrar y registra tus aportes para ver tu avance.',
                       action: FilledButton.icon(
                         onPressed: () => _newGoal(context, ref),
                         icon: const Icon(Icons.add_rounded, size: 18),
@@ -172,28 +197,37 @@ class GoalsPage extends ConsumerWidget {
                       const spacing = 16.0;
                       final columns = constraints.maxWidth >= 820 ? 2 : 1;
                       final cardWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
                       return Wrap(
                         spacing: spacing,
                         runSpacing: spacing,
                         children: [
-                          for (final goal in goals)
+                          for (var i = 0; i < goals.length; i++)
                             SizedBox(
                               width: cardWidth,
-                              child: _GoalCard(
-                                progress: goal,
-                                currencyCode: currencyCode,
-                                now: now,
-                                onAdd: () => _addContribution(context, ref, goal),
-                                onHistory: () => _openHistory(context, goal),
-                                onAction: (action) {
-                                  switch (action) {
-                                    case _GoalAction.edit:
-                                      _editGoal(context, ref, goal);
-                                    case _GoalAction.delete:
-                                      _deleteGoal(context, ref, goal);
-                                  }
-                                },
+                              child: FadeSlideIn(
+                                key: ValueKey('goal_${goals[i].goal.id}'),
+                                delay: Duration(
+                                  milliseconds: 45 * (i < 8 ? i : 8),
+                                ),
+                                child: _GoalCard(
+                                  progress: goals[i],
+                                  currencyCode: currencyCode,
+                                  now: now,
+                                  onAdd: () =>
+                                      _addContribution(context, ref, goals[i]),
+                                  onHistory: () =>
+                                      _openHistory(context, goals[i]),
+                                  onAction: (action) {
+                                    switch (action) {
+                                      case _GoalAction.edit:
+                                        _editGoal(context, ref, goals[i]);
+                                      case _GoalAction.delete:
+                                        _deleteGoal(context, ref, goals[i]);
+                                    }
+                                  },
+                                ),
                               ),
                             ),
                         ],
@@ -248,7 +282,9 @@ class _GoalCard extends StatelessWidget {
     final daysLeft = progress.isCompleted ? null : progress.daysLeft(now);
     final deadlineColor = progress.isCompleted
         ? const Color(0xFF16A34A)
-        : (deadline != null && (daysLeft ?? 0) < 0 ? colors.error : context.mutedColor);
+        : (deadline != null && (daysLeft ?? 0) < 0
+              ? colors.error
+              : context.mutedColor);
 
     return SurfaceCard(
       child: Padding(
@@ -285,8 +321,8 @@ class _GoalCard extends StatelessWidget {
                           progress.isCompleted
                               ? '¡Objetivo alcanzado!'
                               : (deadline == null
-                                  ? 'Sin fecha límite'
-                                  : 'Meta para ${formatDate(deadline)}'),
+                                    ? 'Sin fecha límite'
+                                    : 'Meta para ${formatDate(deadline)}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.textTheme.bodySmall?.copyWith(
@@ -300,7 +336,11 @@ class _GoalCard extends StatelessWidget {
                 ),
                 PopupMenuButton<_GoalAction>(
                   tooltip: 'Opciones',
-                  icon: Icon(Icons.more_vert_rounded, color: context.mutedColor, size: 20),
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: context.mutedColor,
+                    size: 20,
+                  ),
                   onSelected: onAction,
                   itemBuilder: (menuContext) => [
                     const PopupMenuItem(
@@ -362,7 +402,10 @@ class _GoalCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: color.withValues(alpha: 0.13),
                           borderRadius: BorderRadius.circular(20),
@@ -381,19 +424,21 @@ class _GoalCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  ClipRRect(
+                  AnimatedProgressBar(
+                    value: progress.progressClamped,
+                    minHeight: 8,
                     borderRadius: BorderRadius.circular(5),
-                    child: LinearProgressIndicator(
-                      value: progress.progressClamped,
-                      minHeight: 8,
-                      backgroundColor: color.withValues(alpha: 0.14),
-                      color: color,
-                    ),
+                    backgroundColor: color.withValues(alpha: 0.14),
+                    color: color,
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Icon(Icons.event_outlined, size: 14, color: deadlineColor),
+                      Icon(
+                        Icons.event_outlined,
+                        size: 14,
+                        color: deadlineColor,
+                      ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(

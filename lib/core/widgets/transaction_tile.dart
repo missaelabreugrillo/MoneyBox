@@ -54,7 +54,9 @@ class TransactionTile extends StatelessWidget {
     final title = view.isTransfer
         ? '${view.accountName} → ${view.toAccountName ?? '?'}'
         : (view.categoryName ??
-            (view.isIncome ? 'Ingreso sin categoría' : 'Gasto sin categoría'));
+              (view.isIncome
+                  ? 'Ingreso sin categoría'
+                  : 'Gasto sin categoría'));
 
     final note = tx.note.trim();
     final subtitleParts = <String>[
@@ -73,6 +75,7 @@ class TransactionTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
+      hoverColor: context.colors.primary.withValues(alpha: 0.045),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(

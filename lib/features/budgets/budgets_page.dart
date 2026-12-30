@@ -10,6 +10,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/month_selector.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/surface_card.dart';
@@ -44,7 +45,11 @@ class _BudgetsPageState extends ConsumerState<BudgetsPage> {
   }
 
   Future<void> _editBudget(BudgetStatus status) async {
-    final saved = await showBudgetDialog(context, month: _month, editing: status);
+    final saved = await showBudgetDialog(
+      context,
+      month: _month,
+      editing: status,
+    );
     if (saved == true && mounted) {
       showAppSnack(context, 'Presupuesto actualizado.');
     }
@@ -61,7 +66,10 @@ class _BudgetsPageState extends ConsumerState<BudgetsPage> {
     );
     if (confirmed != true) return;
     try {
-      await ref.read(databaseProvider).budgetsDao.deleteBudget(status.budget.id);
+      await ref
+          .read(databaseProvider)
+          .budgetsDao
+          .deleteBudget(status.budget.id);
       if (mounted) showAppSnack(context, 'Presupuesto eliminado.');
     } catch (error) {
       if (mounted) showErrorSnack(context, error);
@@ -146,7 +154,8 @@ class _BudgetsPageState extends ConsumerState<BudgetsPage> {
               const SizedBox(width: 12),
               if (_month != monthKeyOf(DateTime.now()))
                 TextButton(
-                  onPressed: () => setState(() => _month = monthKeyOf(DateTime.now())),
+                  onPressed: () =>
+                      setState(() => _month = monthKeyOf(DateTime.now())),
                   child: const Text('Volver al mes actual'),
                 ),
             ],
@@ -161,8 +170,7 @@ class _BudgetsPageState extends ConsumerState<BudgetsPage> {
                     child: EmptyState(
                       icon: Icons.pie_chart_outline_rounded,
                       title: 'Sin presupuestos para ${formatMonthYear(_month)}',
-                      message:
-                          'Crea un presupuesto para una categoría de gasto y te avisaremos cuando estés cerca del límite.',
+                      message: 'Crea un presupuesto para una categoría de gasto y te avisaremos cuando estés cerca del límite.',
                       action: FilledButton.icon(
                         onPressed: _newBudget,
                         icon: const Icon(Icons.add_rounded, size: 18),
@@ -172,35 +180,45 @@ class _BudgetsPageState extends ConsumerState<BudgetsPage> {
                   );
                 }
 
-                final totalLimit =
-                    statuses.fold<int>(0, (sum, status) => sum + status.limitCents);
-                final totalSpent =
-                    statuses.fold<int>(0, (sum, status) => sum + status.spentCents);
+                final totalLimit = statuses.fold<int>(
+                  0,
+                  (sum, status) => sum + status.limitCents,
+                );
+                final totalSpent = statuses.fold<int>(
+                  0,
+                  (sum, status) => sum + status.spentCents,
+                );
 
                 return ListView(
                   padding: const EdgeInsets.only(bottom: 28),
                   children: [
-                    _BudgetSummary(
-                      totalLimitCents: totalLimit,
-                      totalSpentCents: totalSpent,
-                      currencyCode: currencyCode,
+                    FadeSlideIn(
+                      child: _BudgetSummary(
+                        totalLimitCents: totalLimit,
+                        totalSpentCents: totalSpent,
+                        currencyCode: currencyCode,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     for (var i = 0; i < statuses.length; i++) ...[
                       if (i > 0) const SizedBox(height: 12),
-                      _BudgetCard(
-                        status: statuses[i],
-                        currencyCode: currencyCode,
-                        onEdit: () => _editBudget(statuses[i]),
-                        onDelete: () => _deleteBudget(statuses[i]),
-                        onAction: (action) {
-                          switch (action) {
-                            case _BudgetAction.edit:
-                              _editBudget(statuses[i]);
-                            case _BudgetAction.delete:
-                              _deleteBudget(statuses[i]);
-                          }
-                        },
+                      FadeSlideIn(
+                        key: ValueKey('budget_${statuses[i].budget.id}'),
+                        delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
+                        child: _BudgetCard(
+                          status: statuses[i],
+                          currencyCode: currencyCode,
+                          onEdit: () => _editBudget(statuses[i]),
+                          onDelete: () => _deleteBudget(statuses[i]),
+                          onAction: (action) {
+                            switch (action) {
+                              case _BudgetAction.edit:
+                                _editBudget(statuses[i]);
+                              case _BudgetAction.delete:
+                                _deleteBudget(statuses[i]);
+                            }
+                          },
+                        ),
                       ),
                     ],
                   ],
@@ -229,12 +247,14 @@ class _BudgetSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final remaining = totalLimitCents - totalSpentCents;
-    final progress = totalLimitCents <= 0 ? 0.0 : totalSpentCents / totalLimitCents;
+    final progress = totalLimitCents <= 0
+        ? 0.0
+        : totalSpentCents / totalLimitCents;
     final barColor = progress > 1
         ? colors.error
         : progress >= 0.8
-            ? FinanceColors.warning
-            : colors.primary;
+        ? FinanceColors.warning
+        : colors.primary;
 
     return SurfaceCard(
       padding: const EdgeInsets.all(18),
@@ -246,13 +266,19 @@ class _BudgetSummary extends StatelessWidget {
               Expanded(
                 child: _SummaryValue(
                   label: 'Presupuestado',
-                  value: formatMoney(totalLimitCents, currencyCode: currencyCode),
+                  value: formatMoney(
+                    totalLimitCents,
+                    currencyCode: currencyCode,
+                  ),
                 ),
               ),
               Expanded(
                 child: _SummaryValue(
                   label: 'Gastado',
-                  value: formatMoney(totalSpentCents, currencyCode: currencyCode),
+                  value: formatMoney(
+                    totalSpentCents,
+                    currencyCode: currencyCode,
+                  ),
                   color: FinanceColors.expense,
                 ),
               ),
@@ -290,14 +316,12 @@ class _BudgetSummary extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          ClipRRect(
+          AnimatedProgressBar(
+            value: progress,
+            minHeight: 8,
             borderRadius: BorderRadius.circular(5),
-            child: LinearProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: context.subtleFill,
-              color: barColor,
-            ),
+            backgroundColor: context.subtleFill,
+            color: barColor,
           ),
         ],
       ),
@@ -364,11 +388,12 @@ class _BudgetCard extends StatelessWidget {
     final barColor = status.isOverBudget
         ? colors.error
         : status.isNearLimit
-            ? FinanceColors.warning
-            : categoryColor;
+        ? FinanceColors.warning
+        : categoryColor;
     final percent = (status.progress * 100).toStringAsFixed(0);
 
     return SurfaceCard(
+      hoverable: true,
       child: InkWell(
         onTap: onEdit,
         child: Padding(
@@ -401,7 +426,10 @@ class _BudgetCard extends StatelessWidget {
                         const SizedBox(width: 10),
                         if (status.isOverBudget)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.error.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(20),
@@ -417,9 +445,14 @@ class _BudgetCard extends StatelessWidget {
                           )
                         else if (status.isNearLimit)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: FinanceColors.warning.withValues(alpha: 0.14),
+                              color: FinanceColors.warning.withValues(
+                                alpha: 0.14,
+                              ),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Text(
@@ -443,14 +476,11 @@ class _BudgetCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: status.progressClamped,
-                        minHeight: 7,
-                        backgroundColor: categoryColor.withValues(alpha: 0.14),
-                        color: barColor,
-                      ),
+                    AnimatedProgressBar(
+                      value: status.progressClamped,
+                      minHeight: 7,
+                      backgroundColor: categoryColor.withValues(alpha: 0.14),
+                      color: barColor,
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -472,7 +502,9 @@ class _BudgetCard extends StatelessWidget {
                               ? 'Excedido por ${formatMoney(-status.remainingCents, currencyCode: currencyCode)}'
                               : 'Quedan ${formatMoney(status.remainingCents, currencyCode: currencyCode)}',
                           style: context.textTheme.bodySmall?.copyWith(
-                            color: status.isOverBudget ? colors.error : colors.onSurface,
+                            color: status.isOverBudget
+                                ? colors.error
+                                : colors.onSurface,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -484,7 +516,11 @@ class _BudgetCard extends StatelessWidget {
               ),
               PopupMenuButton<_BudgetAction>(
                 tooltip: 'Opciones',
-                icon: Icon(Icons.more_vert_rounded, color: context.mutedColor, size: 20),
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: context.mutedColor,
+                  size: 20,
+                ),
                 onSelected: onAction,
                 itemBuilder: (menuContext) => [
                   const PopupMenuItem(

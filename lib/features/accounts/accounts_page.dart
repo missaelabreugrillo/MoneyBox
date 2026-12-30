@@ -9,6 +9,7 @@ import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/surface_card.dart';
@@ -32,7 +33,9 @@ class AccountsPage extends ConsumerWidget {
     if (saved == true && context.mounted) {
       showAppSnack(
         context,
-        editing == null ? 'Cuenta creada correctamente.' : 'Cuenta actualizada.',
+        editing == null
+            ? 'Cuenta creada correctamente.'
+            : 'Cuenta actualizada.',
       );
     }
   }
@@ -43,10 +46,10 @@ class AccountsPage extends ConsumerWidget {
     Account account,
   ) async {
     try {
-      await ref.read(databaseProvider).accountsDao.setActive(
-            account.id,
-            !account.isActive,
-          );
+      await ref
+          .read(databaseProvider)
+          .accountsDao
+          .setActive(account.id, !account.isActive);
       if (context.mounted) {
         showAppSnack(
           context,
@@ -116,9 +119,18 @@ class AccountsPage extends ConsumerWidget {
       child: AsyncValueView<List<AccountWithBalance>>(
         value: accountsAsync,
         builder: (context, all) {
-          final active = [for (final item in all) if (item.account.isActive) item];
-          final inactive = [for (final item in all) if (!item.account.isActive) item];
-          final total = active.fold<int>(0, (sum, item) => sum + item.balanceCents);
+          final active = [
+            for (final item in all)
+              if (item.account.isActive) item,
+          ];
+          final inactive = [
+            for (final item in all)
+              if (!item.account.isActive) item,
+          ];
+          final total = active.fold<int>(
+            0,
+            (sum, item) => sum + item.balanceCents,
+          );
           final assets = active
               .where((item) => item.balanceCents > 0)
               .fold<int>(0, (sum, item) => sum + item.balanceCents);
@@ -135,34 +147,54 @@ class AccountsPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: StatCard(
-                        title: 'Patrimonio neto',
-                        value: formatMoney(total, currencyCode: currencyCode),
-                        valueColor: total < 0 ? context.colors.error : null,
-                        icon: Icons.account_balance_wallet_rounded,
-                        color: context.colors.primary,
-                        subtitle:
-                            '${active.length} ${active.length == 1 ? 'cuenta activa' : 'cuentas activas'}',
+                      child: FadeSlideIn(
+                        child: StatCard(
+                          title: 'Patrimonio neto',
+                          value: formatMoney(total, currencyCode: currencyCode),
+                          valueCents: total,
+                          currencyCode: currencyCode,
+                          valueColor: total < 0 ? context.colors.error : null,
+                          icon: Icons.account_balance_wallet_rounded,
+                          color: context.colors.primary,
+                          subtitle:
+                              '${active.length} ${active.length == 1 ? 'cuenta activa' : 'cuentas activas'}',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: StatCard(
-                        title: 'Saldo a favor',
-                        value: formatMoney(assets, currencyCode: currencyCode),
-                        icon: Icons.trending_up_rounded,
-                        color: const Color(0xFF16A34A),
-                        subtitle: 'Suma de los saldos positivos',
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 60),
+                        child: StatCard(
+                          title: 'Saldo a favor',
+                          value: formatMoney(
+                            assets,
+                            currencyCode: currencyCode,
+                          ),
+                          valueCents: assets,
+                          currencyCode: currencyCode,
+                          icon: Icons.trending_up_rounded,
+                          color: const Color(0xFF16A34A),
+                          subtitle: 'Suma de los saldos positivos',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: StatCard(
-                        title: 'Deudas',
-                        value: formatMoney(-debts, currencyCode: currencyCode),
-                        icon: Icons.credit_card_rounded,
-                        color: const Color(0xFFDC2626),
-                        subtitle: 'Tarjetas y saldos negativos',
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 120),
+                        child: StatCard(
+                          title: 'Deudas',
+                          value: formatMoney(
+                            -debts,
+                            currencyCode: currencyCode,
+                          ),
+                          valueCents: -debts,
+                          currencyCode: currencyCode,
+                          icon: Icons.credit_card_rounded,
+                          color: const Color(0xFFDC2626),
+                          subtitle: 'Tarjetas y saldos negativos',
+                        ),
                       ),
                     ),
                   ],
@@ -173,8 +205,7 @@ class AccountsPage extends ConsumerWidget {
                     child: EmptyState(
                       icon: Icons.account_balance_wallet_outlined,
                       title: 'No tienes cuentas activas',
-                      message:
-                          'Crea una cuenta (efectivo, banco, tarjeta...) para empezar a registrar movimientos.',
+                      message: 'Crea una cuenta (efectivo, banco, tarjeta...) para empezar a registrar movimientos.',
                       action: FilledButton.icon(
                         onPressed: () => _openDialog(context, ref),
                         icon: const Icon(Icons.add_rounded, size: 18),
@@ -188,20 +219,37 @@ class AccountsPage extends ConsumerWidget {
                       final columns = constraints.maxWidth >= 840 ? 3 : 2;
                       const spacing = 16.0;
                       final cardWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
                       return Wrap(
                         spacing: spacing,
                         runSpacing: spacing,
                         children: [
-                          for (final item in active)
+                          for (var i = 0; i < active.length; i++)
                             SizedBox(
                               width: cardWidth,
-                              child: _AccountCard(
-                                item: item,
-                                currencyCode: currencyCode,
-                                onTap: () => _openDialog(context, ref, editing: item.account),
-                                onAction: (action) =>
-                                    _handleAction(context, ref, item.account, action),
+                              child: FadeSlideIn(
+                                key: ValueKey(
+                                  'account_${active[i].account.id}',
+                                ),
+                                delay: Duration(
+                                  milliseconds: 40 * (i < 8 ? i : 8),
+                                ),
+                                child: _AccountCard(
+                                  item: active[i],
+                                  currencyCode: currencyCode,
+                                  onTap: () => _openDialog(
+                                    context,
+                                    ref,
+                                    editing: active[i].account,
+                                  ),
+                                  onAction: (action) => _handleAction(
+                                    context,
+                                    ref,
+                                    active[i].account,
+                                    action,
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -242,7 +290,8 @@ class AccountsPage extends ConsumerWidget {
                       final columns = constraints.maxWidth >= 840 ? 3 : 2;
                       const spacing = 16.0;
                       final cardWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
                       return Wrap(
                         spacing: spacing,
                         runSpacing: spacing,
@@ -255,9 +304,17 @@ class AccountsPage extends ConsumerWidget {
                                 child: _AccountCard(
                                   item: item,
                                   currencyCode: currencyCode,
-                                  onTap: () => _openDialog(context, ref, editing: item.account),
-                                  onAction: (action) =>
-                                      _handleAction(context, ref, item.account, action),
+                                  onTap: () => _openDialog(
+                                    context,
+                                    ref,
+                                    editing: item.account,
+                                  ),
+                                  onAction: (action) => _handleAction(
+                                    context,
+                                    ref,
+                                    item.account,
+                                    action,
+                                  ),
                                 ),
                               ),
                             ),
@@ -296,6 +353,7 @@ class _AccountCard extends StatelessWidget {
     final balanceColor = balance < 0 ? colors.error : colors.onSurface;
 
     return SurfaceCard(
+      hoverable: true,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -345,12 +403,19 @@ class _AccountCard extends StatelessWidget {
                   ),
                   PopupMenuButton<_AccountAction>(
                     tooltip: 'Opciones',
-                    icon: Icon(Icons.more_vert_rounded, color: context.mutedColor, size: 20),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      color: context.mutedColor,
+                      size: 20,
+                    ),
                     onSelected: onAction,
                     itemBuilder: (menuContext) => [
                       const PopupMenuItem(
                         value: _AccountAction.edit,
-                        child: _AccountMenuRow(icon: Icons.edit_outlined, label: 'Editar'),
+                        child: _AccountMenuRow(
+                          icon: Icons.edit_outlined,
+                          label: 'Editar',
+                        ),
                       ),
                       PopupMenuItem(
                         value: _AccountAction.toggleActive,
@@ -390,12 +455,13 @@ class _AccountCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatMoney(balance, currencyCode: currencyCode),
+                      child: AnimatedMoneyText(
+                        cents: balance,
+                        currencyCode: currencyCode,
                         style: context.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           fontSize: 24,
-                          letterSpacing: -0.4,
+                          letterSpacing: -0.5,
                           color: balanceColor,
                         ),
                       ),

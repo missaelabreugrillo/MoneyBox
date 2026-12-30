@@ -9,6 +9,7 @@ import '../../core/widgets/async_value_view.dart';
 import '../../core/widgets/category_avatar.dart';
 import '../../core/widgets/charts.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/surface_card.dart';
@@ -93,67 +94,90 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: StatCard(
-                              title: 'Ingresos totales',
-                              value: formatMoney(
-                                report.incomeCents,
+                            child: FadeSlideIn(
+                              child: StatCard(
+                                title: 'Ingresos totales',
+                                value: formatMoney(
+                                  report.incomeCents,
+                                  currencyCode: currencyCode,
+                                ),
+                                valueCents: report.incomeCents,
                                 currencyCode: currencyCode,
+                                icon: Icons.south_west_rounded,
+                                color: const Color(0xFF16A34A),
+                                subtitle:
+                                    'Promedio mensual: ${formatMoney(report.averageMonthlyIncomeCents, currencyCode: currencyCode)}',
                               ),
-                              icon: Icons.south_west_rounded,
-                              color: const Color(0xFF16A34A),
-                              subtitle:
-                                  'Promedio mensual: ${formatMoney(report.averageMonthlyIncomeCents, currencyCode: currencyCode)}',
                             ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: StatCard(
-                              title: 'Gastos totales',
-                              value: formatMoney(
-                                report.expenseCents,
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 60),
+                              child: StatCard(
+                                title: 'Gastos totales',
+                                value: formatMoney(
+                                  report.expenseCents,
+                                  currencyCode: currencyCode,
+                                ),
+                                valueCents: report.expenseCents,
                                 currencyCode: currencyCode,
+                                icon: Icons.north_east_rounded,
+                                color: const Color(0xFFDC2626),
+                                subtitle:
+                                    'Promedio mensual: ${formatMoney(report.averageMonthlyExpenseCents, currencyCode: currencyCode)}',
                               ),
-                              icon: Icons.north_east_rounded,
-                              color: const Color(0xFFDC2626),
-                              subtitle:
-                                  'Promedio mensual: ${formatMoney(report.averageMonthlyExpenseCents, currencyCode: currencyCode)}',
                             ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: StatCard(
-                              title: 'Balance neto',
-                              value: formatMoney(
-                                report.netCents,
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 120),
+                              child: StatCard(
+                                title: 'Balance neto',
+                                value: formatMoney(
+                                  report.netCents,
+                                  currencyCode: currencyCode,
+                                  showPlus: true,
+                                ),
+                                valueCents: report.netCents,
                                 currencyCode: currencyCode,
                                 showPlus: true,
+                                icon: Icons.account_balance_wallet_rounded,
+                                color: const Color(0xFF2563EB),
+                                valueColor: netColor,
+                                subtitle: 'Ingresos menos gastos',
                               ),
-                              icon: Icons.account_balance_wallet_rounded,
-                              color: const Color(0xFF2563EB),
-                              valueColor: netColor,
-                              subtitle: 'Ingresos menos gastos',
                             ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: StatCard(
-                              title: 'Tasa de ahorro',
-                              value: '${(report.savingsRate * 100).toStringAsFixed(1)}%',
-                              icon: Icons.percent_rounded,
-                              color: context.colors.primary,
-                              subtitle: 'Porcentaje de tus ingresos que ahorras',
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 180),
+                              child: StatCard(
+                                title: 'Tasa de ahorro',
+                                value:
+                                    '${(report.savingsRate * 100).toStringAsFixed(1)}%',
+                                icon: Icons.percent_rounded,
+                                color: context.colors.primary,
+                                subtitle:
+                                    'Porcentaje de tus ingresos que ahorras',
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 20),
-                      SectionCard(
-                        title: 'Ingresos y gastos por mes',
-                        subtitle:
-                            '${report.transactionCount} ${report.transactionCount == 1 ? 'movimiento registrado' : 'movimientos registrados'} en el periodo',
-                        child: MonthlyBarsChart(
-                          points: report.monthly,
-                          currencyCode: currencyCode,
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 220),
+                        child: SectionCard(
+                          title: 'Ingresos y gastos por mes',
+                          subtitle:
+                              '${report.transactionCount} ${report.transactionCount == 1 ? 'movimiento registrado' : 'movimientos registrados'} en el periodo',
+                          child: MonthlyBarsChart(
+                            points: report.monthly,
+                            currencyCode: currencyCode,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -161,29 +185,37 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: SectionCard(
-                              title: 'Gastos por categoría',
-                              subtitle: 'Total: ${formatMoney(report.expenseCents, currencyCode: currencyCode)}',
-                              child: CategoryDonut(
-                                slices: report.expenseByCategory,
-                                currencyCode: currencyCode,
-                                centerLabel: 'Gastos',
-                                donutSize: 170,
-                                emptyMessage: 'Sin gastos en este periodo',
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 260),
+                              child: SectionCard(
+                                title: 'Gastos por categoría',
+                                subtitle:
+                                    'Total: ${formatMoney(report.expenseCents, currencyCode: currencyCode)}',
+                                child: CategoryDonut(
+                                  slices: report.expenseByCategory,
+                                  currencyCode: currencyCode,
+                                  centerLabel: 'Gastos',
+                                  donutSize: 170,
+                                  emptyMessage: 'Sin gastos en este periodo',
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: SectionCard(
-                              title: 'Ingresos por categoría',
-                              subtitle: 'Total: ${formatMoney(report.incomeCents, currencyCode: currencyCode)}',
-                              child: CategoryDonut(
-                                slices: report.incomeByCategory,
-                                currencyCode: currencyCode,
-                                centerLabel: 'Ingresos',
-                                donutSize: 170,
-                                emptyMessage: 'Sin ingresos en este periodo',
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 300),
+                              child: SectionCard(
+                                title: 'Ingresos por categoría',
+                                subtitle:
+                                    'Total: ${formatMoney(report.incomeCents, currencyCode: currencyCode)}',
+                                child: CategoryDonut(
+                                  slices: report.incomeByCategory,
+                                  currencyCode: currencyCode,
+                                  centerLabel: 'Ingresos',
+                                  donutSize: 170,
+                                  emptyMessage: 'Sin ingresos en este periodo',
+                                ),
                               ),
                             ),
                           ),
@@ -191,19 +223,26 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                       ),
                       if (report.expenseByCategory.isNotEmpty) ...[
                         const SizedBox(height: 20),
-                        SectionCard(
-                          title: 'Detalle de gastos por categoría',
-                          subtitle: 'Todas las categorías ordenadas de mayor a menor gasto',
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < report.expenseByCategory.length; i++) ...[
-                                if (i > 0) const Divider(height: 1),
-                                _CategoryDetailRow(
-                                  slice: report.expenseByCategory[i],
-                                  currencyCode: currencyCode,
-                                ),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 340),
+                          child: SectionCard(
+                            title: 'Detalle de gastos por categoría',
+                            subtitle: 'Todas las categorías ordenadas de mayor a menor gasto',
+                            child: Column(
+                              children: [
+                                for (
+                                  var i = 0;
+                                  i < report.expenseByCategory.length;
+                                  i++
+                                ) ...[
+                                  if (i > 0) const Divider(height: 1),
+                                  _CategoryDetailRow(
+                                    slice: report.expenseByCategory[i],
+                                    currencyCode: currencyCode,
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ],
@@ -232,11 +271,7 @@ class _CategoryDetailRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          CategoryAvatar(
-            icon: iconAt(slice.iconIndex),
-            color: color,
-            size: 36,
-          ),
+          CategoryAvatar(icon: iconAt(slice.iconIndex), color: color, size: 36),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -267,14 +302,12 @@ class _CategoryDetailRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                ClipRRect(
+                AnimatedProgressBar(
+                  value: slice.share,
+                  minHeight: 5,
                   borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: slice.share.clamp(0.0, 1.0),
-                    minHeight: 5,
-                    backgroundColor: color.withValues(alpha: 0.13),
-                    color: color,
-                  ),
+                  backgroundColor: color.withValues(alpha: 0.13),
+                  color: color,
                 ),
               ],
             ),

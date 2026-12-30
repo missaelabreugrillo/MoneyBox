@@ -21,8 +21,8 @@ class CategoryAvatar extends StatelessWidget {
     required int colorValue,
     this.size = 40,
     this.iconSize,
-  })  : icon = iconAt(iconIndex),
-        color = Color(colorValue);
+  }) : icon = iconAt(iconIndex),
+       color = Color(colorValue);
 
   final IconData icon;
   final Color color;
@@ -40,8 +40,16 @@ class CategoryAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: background,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: dark ? 0.32 : 0.17),
+            background,
+          ],
+        ),
         borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: color.withValues(alpha: dark ? 0.30 : 0.14)),
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: iconSize ?? size * 0.52, color: foreground),

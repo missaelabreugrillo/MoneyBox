@@ -10,10 +10,17 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: brand,
-      brightness: brightness,
-    );
+    final scheme =
+        ColorScheme.fromSeed(seedColor: brand, brightness: brightness).copyWith(
+          primary: isDark ? const Color(0xFF5EEAD4) : brand,
+          onPrimary: isDark ? const Color(0xFF00312D) : Colors.white,
+          primaryContainer: isDark
+              ? const Color(0xFF115E56)
+              : const Color(0xFFCCFBF1),
+          onPrimaryContainer: isDark
+              ? const Color(0xFFCCFBF1)
+              : const Color(0xFF053B36),
+        );
     final borderColor = isDark
         ? scheme.outlineVariant.withValues(alpha: 0.35)
         : const Color(0xFFE2E8F0);
@@ -32,23 +39,50 @@ abstract final class AppTheme {
       cardColor: cardColor,
       fontFamily: 'Segoe UI',
       visualDensity: VisualDensity.standard,
-      dividerTheme: DividerThemeData(color: borderColor, thickness: 1, space: 1),
+      splashFactory: InkRipple.splashFactory,
+      hoverColor: scheme.primary.withValues(alpha: 0.05),
+      dividerTheme: DividerThemeData(
+        color: borderColor,
+        thickness: 1,
+        space: 1,
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: borderColor),
         ),
         margin: EdgeInsets.zero,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          animationDuration: const Duration(milliseconds: 180),
+          visualDensity: VisualDensity.compact,
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+            ),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(
+              fontFamily: 'Segoe UI',
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
       iconTheme: IconThemeData(color: muted, size: 20),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: inputFill,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(color: muted.withValues(alpha: 0.7), fontSize: 14),
         labelStyle: TextStyle(color: muted, fontSize: 14),
         floatingLabelStyle: TextStyle(color: scheme.primary, fontSize: 14),
@@ -63,7 +97,10 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 42),
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
@@ -73,7 +110,9 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           foregroundColor: scheme.onSurface,
           side: BorderSide(color: borderColor),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
@@ -81,25 +120,35 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: isDark ? scheme.surfaceContainerHigh : Colors.white,
         surfaceTintColor: Colors.transparent,
-        elevation: 16,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 24,
+        shadowColor: Colors.black.withValues(alpha: 0.35),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: borderColor),
+        ),
         insetPadding: const EdgeInsets.all(24),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? scheme.inverseSurface : const Color(0xFF0F172A),
+        backgroundColor: isDark
+            ? scheme.inverseSurface
+            : const Color(0xFF0F172A),
         contentTextStyle: TextStyle(
           color: isDark ? scheme.onInverseSurface : Colors.white,
           fontSize: 14,
@@ -125,7 +174,9 @@ abstract final class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: isDark ? scheme.surfaceContainerHighest : const Color(0xFF1E293B),
+          color: isDark
+              ? scheme.surfaceContainerHighest
+              : const Color(0xFF1E293B),
           borderRadius: BorderRadius.circular(8),
         ),
         textStyle: const TextStyle(color: Colors.white, fontSize: 12),
